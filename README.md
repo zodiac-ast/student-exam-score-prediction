@@ -81,20 +81,23 @@ These results indicate modest predictive performance. The model is an educationa
 
 ## 🖥️ Interactive Application
 
-The Streamlit application allows users to enter student information and receive a predicted final mathematics grade.
+## 🖥️ Interactive Application
 
+The project includes an interactive Streamlit application where users can enter student information and receive a predicted final mathematics grade.
+
+🚀 **Live Demo:** https://student-exam-score-prediction-fvzeyix4nhcg9yzqgczqhr.streamlit.app/
 ### Run Locally
 
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/zodiac-ast/student-exam-score-prediction
+git clone https://github.com/zodiac-ast/student-exam-score-prediction.git
 ```
 
 2. Navigate to the project folder:
 
 ```bash
-cd Student_Exam_Score_Prediction
+cd student-exam-score-prediction
 ```
 
 3. Install dependencies:
