@@ -81,7 +81,6 @@ These results indicate modest predictive performance. The model is an educationa
 
 ## 🖥️ Interactive Application
 
-## 🖥️ Interactive Application
 
 The project includes an interactive Streamlit application where users can enter student information and receive a predicted final mathematics grade.
 
