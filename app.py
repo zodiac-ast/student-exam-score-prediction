@@ -1,399 +1,434 @@
+
 import streamlit as st
 import joblib
 import pandas as pd
+from pathlib import Path
 
 
-# Page configuration
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
+
 st.set_page_config(
-    page_title="Student Exam Score Predictor",
+    page_title="Student Performance AI",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 
-
-
-
+# ==========================================
+# 2. CUSTOM CSS
+# ==========================================
 
 st.markdown("""
 <style>
 
-/* =====================================
-   1. GLOBAL DESIGN
-===================================== */
-
 .stApp {
-    background-color: #E3E7EB !important;
-    color: #263238;
+    background-color: #F3F6FA;
+    color: #243B53;
 }
 
 .block-container {
-    max-width: 1350px;
+    max-width: 1250px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* =====================================
-   2. HERO HEADER
-===================================== */
+/* Hero header */
 
 .hero {
-    background: linear-gradient(
-        120deg,
-        #005B60,
-        #006B70,
-        #087E72
-    );
+    background: linear-gradient(120deg, #102A43, #1769AA);
     padding: 35px;
-    border-radius: 16px;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 15px rgba(0, 70, 70, 0.12);
+    border-radius: 18px;
+    margin-bottom: 28px;
+    box-shadow: 0 5px 18px rgba(16, 42, 67, 0.12);
 }
 
 .hero h1 {
-    color: #FFFFFF !important;
+    color: white !important;
     font-size: 36px !important;
     font-weight: 800 !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 10px;
 }
 
 .hero p {
-    color: #D8F3F0 !important;
-    font-size: 16px !important;
+    color: #DCEBFA !important;
+    font-size: 16px;
+    margin-bottom: 0;
 }
 
-/* =====================================
-   3. HEADINGS AND TEXT
-===================================== */
+/* Headings */
 
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4 {
-    color: #172B2D !important;
+h2, h3 {
+    color: #17365D !important;
 }
 
-.stApp p,
-.stApp label {
-    color: #526164;
+p, label {
+    color: #52677B;
 }
 
-/* =====================================
-   4. INPUT LABELS
-===================================== */
+/* Section cards */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E1E8F0;
+    border-radius: 14px;
+}
+
+/* Input labels */
 
 .stSelectbox label,
 .stNumberInput label {
-    color: #526164 !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
+    color: #40566D !important;
 }
 
-/* =====================================
-   5. ALL DROPDOWN FIELDS
-===================================== */
+/* Dropdowns */
 
-/* Main dropdown container */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] {
+.stSelectbox div[data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
-    color: #263238 !important;
+    border-radius: 8px !important;
+    border-color: #D9E2EC !important;
 }
 
-/* Dropdown control */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background-color: #FFFFFF !important;
-    border: 1px solid #DDE3E7 !important;
-    border-radius: 9px !important;
-    min-height: 43px !important;
-    color: #263238 !important;
-}
-
-/* Dropdown text */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] span {
-    color: #263238 !important;
-}
-
-/* Dropdown arrow */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] svg {
-    fill: #005B60 !important;
-    color: #005B60 !important;
-}
-
-/* Remove dark internal backgrounds */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] div {
-    background-color: transparent;
-}
-
-/* Keep main control white */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-    background-color: #FFFFFF !important;
-}
-
-/* Dropdown popup */
-div[data-baseweb="popover"] {
-    background-color: #FFFFFF !important;
-}
-
-/* Dropdown menu */
-div[data-baseweb="menu"] {
-    background-color: #FFFFFF !important;
-}
-
-/* Dropdown options */
-div[data-baseweb="menu"] li {
-    background-color: #FFFFFF !important;
-    color: #263238 !important;
-}
-
-/* Dropdown hover */
-div[data-baseweb="menu"] li:hover {
-    background-color: #E5F3F1 !important;
-    color: #005B60 !important;
-}
-
-/* Selected option */
-div[data-baseweb="menu"] li[aria-selected="true"] {
-    background-color: #E5F3F1 !important;
-    color: #005B60 !important;
-}
-
-/* Dropdown hover and focus */
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"]:hover > div {
-    border-color: #087E72 !important;
-}
-
-.stApp [data-testid="stSelectbox"] div[data-baseweb="select"]:focus-within > div {
-    border-color: #087E72 !important;
-    box-shadow: 0 0 0 2px rgba(8, 126, 114, 0.12);
-}
-
-/* =====================================
-   6. NUMBER INPUT FIELDS
-===================================== */
+/* Number inputs */
 
 .stNumberInput input {
     background-color: #FFFFFF !important;
-    color: #263238 !important;
-    border-radius: 9px !important;
-    border-color: #DDE3E7 !important;
+    border-radius: 8px !important;
+    border-color: #D9E2EC !important;
+    color: #243B53 !important;
 }
 
-.stNumberInput > div > div {
-    background-color: #FFFFFF !important;
-    border-color: #DDE3E7 !important;
-}
+/* Buttons */
 
-.stNumberInput button {
-    background-color: #FFFFFF !important;
-    color: #087E72 !important;
-    border-color: #DDE3E7 !important;
-}
-
-/* =====================================
-   7. BUTTONS
-===================================== */
-
-.stButton > button {
-    background-color: #087E72 !important;
-    color: #FFFFFF !important;
+.stButton > button,
+.stFormSubmitButton > button {
+    background-color: #1769AA !important;
+    color: white !important;
     border: none !important;
     border-radius: 9px !important;
-    height: 46px;
+    min-height: 46px;
     font-weight: 700;
     transition: 0.2s ease;
 }
 
-.stButton > button p {
-    color: #FFFFFF !important;
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #102A43 !important;
+    color: white !important;
 }
-
-.stButton > button:hover {
-    background-color: #005B60 !important;
-    color: #FFFFFF !important;
-    border: none !important;
+.stFormSubmitButton > button p {
+    color: white !important;
 }
-
-/* =====================================
-   8. PREDICTION METRIC CARDS
-===================================== */
+/* Prediction metric */
 
 [data-testid="stMetric"] {
-    background-color: #FFFFFF !important;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE6F0;
+    border-radius: 14px;
     padding: 22px;
-    border-radius: 12px;
-    border: 1px solid #E1E6E9;
-    box-shadow: 0 3px 10px rgba(0, 50, 50, 0.04);
 }
 
-/* Metric labels */
-[data-testid="stMetricLabel"] {
-    color: #657477 !important;
-}
-
-/* Metric values */
 [data-testid="stMetricValue"] {
-    color: #005B60 !important;
+    color: #1769AA !important;
+    font-weight: 800;
 }
 
-/* =====================================
-   9. DATAFRAME
-===================================== */
+/* Progress bar */
 
-[data-testid="stDataFrame"] {
-    background-color: #FFFFFF !important;
-    border-radius: 12px;
-    border: 1px solid #E1E6E9;
+.stProgress > div > div > div > div {
+    background-color: #1769AA;
 }
 
-/* =====================================
-   10. SIDEBAR
-===================================== */
-
-[data-testid="stSidebar"] {
-    background-color: #FFFFFF !important;
-}
-
-[data-testid="stSidebar"] * {
-    color: #263238;
-}
-
-/* =====================================
-   11. DIVIDERS
-===================================== */
+/* Divider */
 
 hr {
-    border-color: #E1E6E9 !important;
-}
-
-/* =====================================
-   12. GENERAL FOCUS EFFECT
-===================================== */
-
-.stNumberInput input:focus {
-    border-color: #087E72 !important;
-    box-shadow: 0 0 0 2px rgba(8, 126, 114, 0.12);
+    border-color: #DCE6F0;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
+# ==========================================
+# 3. LOAD MODEL
+# ==========================================
+
+@st.cache_resource
+def load_model():
+    model_path = (
+        Path(__file__).parent
+        / "models"
+        / "student_grade_model.pkl"
+    )
+
+    return joblib.load(model_path)
 
 
+final_model = load_model()
 
 
-
-
-
-# Load model
-final_model = joblib.load("models/student_grade_model.pkl")
-
-# Application title
+# ==========================================
+# 4. HERO HEADER
+# ==========================================
 
 st.markdown("""
 <div class="hero">
     <h1>🎓 Student Performance AI</h1>
     <p>
         Intelligent mathematics grade prediction.
-        Enter student information and explore
+        Explore student information and generate
         machine-learning-powered predictions.
     </p>
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown("#### 📊 Academic & Personal Information")
-col1, col2, col3 = st.columns(3)
 
-with col1:
-    age = st.number_input("Age", min_value=15, max_value=22, value=17)
+st.markdown(
+    "### Student Information"
+)
 
-    Medu = st.selectbox("Mother's Education", [0, 1, 2, 3, 4])
+st.caption(
+    "Complete the sections below to predict the student's "
+    "final mathematics examination grade."
+)
 
-    Fedu = st.selectbox("Father's Education", [0, 1, 2, 3, 4])
 
-    traveltime = st.selectbox("Travel Time", [1, 2, 3, 4])
+# ==========================================
+# 5. INPUT FORM
+# ==========================================
 
-with col2:
-    studytime = st.selectbox("Weekly Study Time", [1, 2, 3, 4])
+with st.form("student_information"):
 
-    failures = st.selectbox("Past Class Failures", [0, 1, 2, 3])
+    # --------------------------------------
+    # SECTION 1: ACADEMIC INFORMATION
+    # --------------------------------------
 
-    famrel = st.selectbox("Family Relationship Quality", [1, 2, 3, 4, 5])
+    with st.container(border=True):
 
-    freetime = st.selectbox("Free Time", [1, 2, 3, 4, 5])
+        st.markdown("#### 📚 1. Academic Information")
 
-with col3:
-    goout = st.selectbox("Going Out", [1, 2, 3, 4, 5])
+        col1, col2, col3 = st.columns(3)
 
-    Dalc = st.selectbox("Workday Alcohol Consumption", [1, 2, 3, 4, 5])
+        with col1:
+            age = st.number_input(
+                "Age",
+                min_value=15,
+                max_value=22,
+                value=17
+            )
 
-    Walc = st.selectbox("Weekend Alcohol Consumption", [1, 2, 3, 4, 5])
+            studytime = st.selectbox(
+                "Weekly Study Time",
+                [1, 2, 3, 4]
+            )
 
-    health = st.selectbox("Health Status", [1, 2, 3, 4, 5])
+        with col2:
+            failures = st.selectbox(
+                "Past Class Failures",
+                [0, 1, 2, 3]
+            )
 
-    absences = st.number_input(
-        "Number of School Absences",
-        min_value=0,
-        max_value=100,
-        value=0
+            absences = st.number_input(
+                "School Absences",
+                min_value=0,
+                max_value=100,
+                value=0
+            )
+
+        with col3:
+            traveltime = st.selectbox(
+                "Travel Time",
+                [1, 2, 3, 4]
+            )
+
+            higher = st.selectbox(
+                "Wants Higher Education",
+                ["yes", "no"]
+            )
+
+
+    # --------------------------------------
+    # SECTION 2: PERSONAL AND FAMILY PROFILE
+    # --------------------------------------
+
+    with st.container(border=True):
+
+        st.markdown("#### 👤 2. Personal & Family Profile")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            school = st.selectbox(
+                "School",
+                ["GP", "MS"]
+            )
+
+            sex = st.selectbox(
+                "Sex",
+                ["F", "M"]
+            )
+
+            address = st.selectbox(
+                "Home Address",
+                ["U", "R"]
+            )
+
+            famsize = st.selectbox(
+                "Family Size",
+                ["LE3", "GT3"]
+            )
+
+        with col2:
+            Pstatus = st.selectbox(
+                "Parents' Cohabitation Status",
+                ["T", "A"]
+            )
+
+            Medu = st.selectbox(
+                "Mother's Education",
+                [0, 1, 2, 3, 4]
+            )
+
+            Fedu = st.selectbox(
+                "Father's Education",
+                [0, 1, 2, 3, 4]
+            )
+
+            guardian = st.selectbox(
+                "Guardian",
+                ["mother", "father", "other"]
+            )
+
+        with col3:
+            Mjob = st.selectbox(
+                "Mother's Job",
+                ["teacher", "health", "services", "at_home", "other"]
+            )
+
+            Fjob = st.selectbox(
+                "Father's Job",
+                ["teacher", "health", "services", "at_home", "other"]
+            )
+
+            reason = st.selectbox(
+                "Reason for Choosing School",
+                ["home", "reputation", "course", "other"]
+            )
+
+
+    # --------------------------------------
+    # SECTION 3: FAMILY AND SCHOOL SUPPORT
+    # --------------------------------------
+
+    with st.container(border=True):
+
+        st.markdown("#### 🏫 3. Family & School Support")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            schoolsup = st.selectbox(
+                "Extra Educational Support",
+                ["yes", "no"]
+            )
+
+            famsup = st.selectbox(
+                "Family Educational Support",
+                ["yes", "no"]
+            )
+
+        with col2:
+            paid = st.selectbox(
+                "Extra Paid Classes",
+                ["yes", "no"]
+            )
+
+            activities = st.selectbox(
+                "Extracurricular Activities",
+                ["yes", "no"]
+            )
+
+        with col3:
+            nursery = st.selectbox(
+                "Attended Nursery School",
+                ["yes", "no"]
+            )
+
+            internet = st.selectbox(
+                "Internet Access at Home",
+                ["yes", "no"]
+            )
+
+
+    # --------------------------------------
+    # SECTION 4: LIFESTYLE AND WELLBEING
+    # --------------------------------------
+
+    with st.container(border=True):
+
+        st.markdown("#### 🌱 4. Lifestyle & Wellbeing")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            famrel = st.selectbox(
+                "Family Relationship Quality",
+                [1, 2, 3, 4, 5]
+            )
+
+            freetime = st.selectbox(
+                "Free Time",
+                [1, 2, 3, 4, 5]
+            )
+
+        with col2:
+            goout = st.selectbox(
+                "Going Out",
+                [1, 2, 3, 4, 5]
+            )
+
+            health = st.selectbox(
+                "Health Status",
+                [1, 2, 3, 4, 5]
+            )
+
+        with col3:
+            Dalc = st.selectbox(
+                "Workday Alcohol Consumption",
+                [1, 2, 3, 4, 5]
+            )
+
+            Walc = st.selectbox(
+                "Weekend Alcohol Consumption",
+                [1, 2, 3, 4, 5]
+            )
+
+            romantic = st.selectbox(
+                "In a Romantic Relationship",
+                ["yes", "no"]
+            )
+
+
+    # --------------------------------------
+    # SUBMIT BUTTON
+    # --------------------------------------
+
+    st.markdown(" ")
+
+    submitted = st.form_submit_button(
+        "🔮 Predict Final Grade",
+        type="primary",
+        use_container_width=True
     )
 
 
-st.subheader("👤 Student Profile")
+# ==========================================
+# 6. PREPARE INPUT DATA
+# ==========================================
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    school = st.selectbox("School", ["GP", "MS"])
-
-    sex = st.selectbox("Sex", ["F", "M"])
-
-    address = st.selectbox("Home Address", ["U", "R"])
-
-    famsize = st.selectbox("Family Size", ["LE3", "GT3"])
-
-    Pstatus = st.selectbox("Parent's Cohabitation Status", ["T", "A"])
-
-    Mjob = st.selectbox(
-        "Mother's Job",
-        ["teacher", "health", "services", "at_home", "other"]
-    )
-
-with col2:
-    Fjob = st.selectbox(
-        "Father's Job",
-        ["teacher", "health", "services", "at_home", "other"]
-    )
-
-    reason = st.selectbox(
-        "Reason for Choosing School",
-        ["home", "reputation", "course", "other"]
-    )
-
-    guardian = st.selectbox(
-        "Guardian",
-        ["mother", "father", "other"]
-    )
-
-    schoolsup = st.selectbox("Extra Educational Support", ["yes", "no"])
-
-    famsup = st.selectbox("Family Educational Support", ["yes", "no"])
-
-    paid = st.selectbox("Extra Paid Classes", ["yes", "no"])
-
-with col3:
-    activities = st.selectbox("Extracurricular Activities", ["yes", "no"])
-
-    nursery = st.selectbox("Attended Nursery School", ["yes", "no"])
-
-    higher = st.selectbox("Wants Higher Education", ["yes", "no"])
-
-    internet = st.selectbox("Internet Access at Home", ["yes", "no"])
-
-    romantic = st.selectbox("In a Romantic Relationship", ["yes", "no"])
-
-
-# Combine all inputs into a dictionary
 input_data = {
     "school": school,
     "sex": sex,
@@ -427,27 +462,65 @@ input_data = {
     "absences": absences
 }
 
-# Convert dictionary into a DataFrame
 input_df = pd.DataFrame([input_data])
 
-st.write("Input Data Preview")
-st.dataframe(input_df)
 
-# prediction button
-st.divider()
+# ==========================================
+# 7. PREDICTION RESULT
+# ==========================================
 
-st.subheader("🔮 Predict Final Exam Score")
+if submitted:
 
-if st.button("Predict Student Grade", type="primary"):
-
-    # Make prediction
     prediction = final_model.predict(input_df)[0]
 
-    # Display result
-    st.success("Prediction completed!")
+    st.divider()
 
-    st.metric(
-        label="Predicted Final Grade",
-        value=f"{prediction:.2f} / 20"
-    )
+    st.markdown("### 📊 Prediction Result")
 
+    st.success("Prediction completed successfully!")
+
+    result_col1, result_col2 = st.columns([1, 2])
+
+    with result_col1:
+
+        st.metric(
+            label="Predicted Final Grade",
+            value=f"{prediction:.2f} / 20"
+        )
+
+    with result_col2:
+
+        st.markdown("**Predicted Grade Progress**")
+
+        st.progress(
+            min(max(float(prediction) / 20, 0.0), 1.0)
+        )
+
+        st.caption(
+            "The progress bar represents the predicted grade "
+            "relative to the maximum grade of 20."
+        )
+
+    with st.expander("🔍 View Submitted Student Information"):
+
+        st.dataframe(
+            input_df,
+            use_container_width=True
+        )
+
+
+# ==========================================
+# 8. FOOTER
+# ==========================================
+
+st.divider()
+
+st.markdown(
+    """
+    <div style="text-align:center; color:#718096; padding:10px;">
+        Student Performance AI | Built with Python,
+        Scikit-learn & Streamlit
+    </div>
+    """,
+    unsafe_allow_html=True
+)
